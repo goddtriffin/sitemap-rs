@@ -1,6 +1,11 @@
 $(VERBOSE).SILENT:
 .DEFAULT_GOAL := help
 
+ifndef ADMIT
+ADMIT := $(shell command -v admit >/dev/null 2>&1 && echo admit)
+endif
+export ADMIT
+
 # name of the saved benchmark baseline to save to / compare against
 BASELINE ?= main
 
@@ -29,33 +34,33 @@ lint: ## lints the codebase
 .PHONY: test
 test: ## runs tests
 	cargo fmt --check
-	cargo check
-	cargo clippy --workspace --all-targets --all-features -- -D warnings
-	cargo test
-	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+	$(ADMIT) cargo check
+	$(ADMIT) cargo clippy --workspace --all-targets --all-features -- -D warnings
+	$(ADMIT) cargo test
+	RUSTDOCFLAGS="-D warnings" $(ADMIT) cargo doc --no-deps
 
 .PHONY: fix
 fix: ## fixes the codebase
-	cargo fix --allow-dirty --allow-staged
-	cargo clippy --workspace --all-targets --all-features --fix --allow-dirty --allow-staged
+	$(ADMIT) cargo fix --allow-dirty --allow-staged
+	$(ADMIT) cargo clippy --workspace --all-targets --all-features --fix --allow-dirty --allow-staged
 
 .PHONY: bench
 bench: ## runs benchmarks (timing and allocations)
-	cargo bench --bench sitemap
-	cargo bench --bench alloc
+	$(ADMIT) cargo bench --bench sitemap
+	$(ADMIT) cargo bench --bench alloc
 
 .PHONY: bench_save_baseline
 bench_save_baseline: ## runs benchmarks and saves them as baseline $(BASELINE)
-	cargo bench --bench sitemap -- --save-baseline $(BASELINE)
-	cargo bench --bench alloc | tee target/alloc-$(BASELINE).txt
+	$(ADMIT) cargo bench --bench sitemap -- --save-baseline $(BASELINE)
+	$(ADMIT) cargo bench --bench alloc | tee target/alloc-$(BASELINE).txt
 
 .PHONY: bench_compare
 bench_compare: ## runs benchmarks and compares them against baseline $(BASELINE)
-	cargo bench --bench sitemap -- --baseline $(BASELINE)
-	cargo bench --bench alloc > target/alloc-current.txt
+	$(ADMIT) cargo bench --bench sitemap -- --baseline $(BASELINE)
+	$(ADMIT) cargo bench --bench alloc > target/alloc-current.txt
 	diff target/alloc-$(BASELINE).txt target/alloc-current.txt && echo "allocations: unchanged" || true
 
 .PHONY: publish_dry_run
 publish_dry_run: ## dry run of publishing libraries to crates.io
-	cargo publish --package sitemap-rs --dry-run
+	$(ADMIT) cargo publish --package sitemap-rs --dry-run
 	cargo package --package sitemap-rs --list
