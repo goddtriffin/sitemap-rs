@@ -110,6 +110,7 @@ impl UrlBuilder {
 
     /// # Errors
     ///
+    /// Will return `UrlError::PriorityNaN` if `priority` is `NaN`.
     /// Will return `UrlError::PriorityTooLow` if `priority` is below `0.0`.
     /// Will return `UrlError::PriorityTooHigh` if `priority` is above `1.0`.
     /// Will return `UrlError::TooManyImages` if the length of `images` is above `1,000`.
