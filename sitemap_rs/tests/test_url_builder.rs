@@ -14,6 +14,25 @@ fn test_only_required_fields() {
 }
 
 #[test]
+fn test_priority_bounds() {
+    let mut builder = Url::builder(String::from("https://www.toddgriffin.me/"));
+    assert!(builder.priority(0.0).build().is_ok());
+    assert!(builder.priority(1.0).build().is_ok());
+    assert!(matches!(
+        builder.priority(f32::NEG_INFINITY).build(),
+        Err(UrlError::PriorityTooLow(_))
+    ));
+    assert!(matches!(
+        builder.priority(f32::INFINITY).build(),
+        Err(UrlError::PriorityTooHigh(_))
+    ));
+    assert!(matches!(
+        builder.priority(f32::NAN).build(),
+        Err(UrlError::PriorityNaN)
+    ));
+}
+
+#[test]
 fn test_all_normal_fields() {
     let url_builder_result: Result<Url, UrlError> =
         UrlBuilder::new(String::from("https://www.toddgriffin.me/"))

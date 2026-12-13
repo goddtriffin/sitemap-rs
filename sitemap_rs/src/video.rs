@@ -119,6 +119,7 @@ impl Video {
     /// Will return `VideoError::DescriptionTooLong` if `description` is longer than `2048` characters .
     /// Will return `VideoError::DurationTooShort` if `duration` is below `1` second.
     /// Will return `VideoError::DurationTooLong` if `duration` is above `28,800` seconds (`8` hours).
+    /// Will return `VideoError::RatingNaN` if `rating` is `NaN`.
     /// Will return `VideoError::RatingTooLow` if `rating` is below `0.0`.
     /// Will return `VideoError::RatingTooHigh` if `rating` is above `5.0`.
     /// Will return `VideoError::UploaderNameTooLong` if `uploader` `name` is longer than `255` characters.
@@ -160,6 +161,10 @@ impl Video {
         }
 
         if let Some(rating) = rating {
+            if rating.is_nan() {
+                return Err(VideoError::RatingNaN);
+            }
+
             // rating should be no lower than `0.0`
             if rating < 0.0 {
                 return Err(VideoError::RatingTooLow(rating));

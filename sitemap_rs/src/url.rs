@@ -67,6 +67,7 @@ impl Url {
     /// # Errors
     ///
     /// Will return `UrlError::LocationTooLong` if `location` is 2,048 characters or more.
+    /// Will return `UrlError::PriorityNaN` if `priority` is `NaN`.
     /// Will return `UrlError::PriorityTooLow` if `priority` is below `0.0`.
     /// Will return `UrlError::PriorityTooHigh` if `priority` is above `1.0`.
     /// Will return `UrlError::TooManyImages` if the length of `images` is above `1,000`.
@@ -88,6 +89,9 @@ impl Url {
 
         // make sure priority is within bounds: 0.0 <= priority <= 1.0
         if let Some(p) = priority {
+            if p.is_nan() {
+                return Err(UrlError::PriorityNaN);
+            }
             if p < 0.0 {
                 return Err(UrlError::PriorityTooLow(p));
             }
