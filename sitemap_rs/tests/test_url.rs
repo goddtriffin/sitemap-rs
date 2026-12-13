@@ -47,6 +47,7 @@ fn test_constructor_location_too_long() {
         Ok(_) => panic!("Returned a URL!"),
         Err(e) => match e {
             UrlError::LocationTooLong(location) => assert_eq!(location, "t".repeat(2048)),
+            UrlError::PriorityNaN => panic!("Returned PriorityNaN!"),
             UrlError::PriorityTooLow(_) => panic!("Returned PriorityTooLow!"),
             UrlError::PriorityTooHigh(_) => panic!("Returned PriorityTooHigh!"),
             UrlError::TooManyImages(_) => panic!("Returned TooManyImages!"),
@@ -70,6 +71,7 @@ fn test_constructor_priority_too_low() {
         Ok(_) => panic!("Returned a URL!"),
         Err(e) => match e {
             UrlError::LocationTooLong(_) => panic!("Returned LocationTooLong!"),
+            UrlError::PriorityNaN => panic!("Returned PriorityNaN!"),
             UrlError::PriorityTooLow(priority) => {
                 let expected_priority: f32 = -1.0;
                 assert!((priority - expected_priority).abs() < f32::EPSILON);
@@ -96,6 +98,7 @@ fn test_constructor_priority_too_high() {
         Ok(_) => panic!("Returned a URL!"),
         Err(e) => match e {
             UrlError::LocationTooLong(_) => panic!("Returned LocationTooLong!"),
+            UrlError::PriorityNaN => panic!("Returned PriorityNaN!"),
             UrlError::PriorityTooLow(_) => panic!("Returned PriorityTooLow!"),
             UrlError::PriorityTooHigh(priority) => {
                 let expected_priority: f32 = 4.69;
@@ -129,6 +132,7 @@ fn test_constructor_too_many_images() {
         Ok(_) => panic!("Returned a URL!"),
         Err(e) => match e {
             UrlError::LocationTooLong(_) => panic!("Returned LocationTooLong!"),
+            UrlError::PriorityNaN => panic!("Returned PriorityNaN!"),
             UrlError::PriorityTooLow(_) => panic!("Returned PriorityTooLow!"),
             UrlError::PriorityTooHigh(_) => panic!("Returned PriorityTooHigh!"),
             UrlError::TooManyImages(count) => assert_eq!(1001, count),

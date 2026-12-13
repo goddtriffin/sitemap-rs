@@ -116,6 +116,7 @@ fn test_constructor_description_too_long() {
             VideoError::DescriptionTooLong(count) => assert_eq!(2049, count),
             VideoError::DurationTooShort(_) => panic!("Returned DurationTooShort!"),
             VideoError::DurationTooLong(_) => panic!("Returned DurationTooLong!"),
+            VideoError::RatingNaN => panic!("Returned RatingNaN!"),
             VideoError::RatingTooLow(_) => panic!("Returned RatingTooLow!"),
             VideoError::RatingTooHigh(_) => panic!("Returned RatingTooHigh!"),
             VideoError::UploaderNameTooLong(_) => panic!("Returned UploaderNameTooLong!"),
@@ -152,6 +153,7 @@ fn test_constructor_duration_too_short() {
             VideoError::DescriptionTooLong(_) => panic!("Returned DescriptionTooLong!"),
             VideoError::DurationTooShort(duration) => assert_eq!(0, duration),
             VideoError::DurationTooLong(_) => panic!("Returned DurationTooLong!"),
+            VideoError::RatingNaN => panic!("Returned RatingNaN!"),
             VideoError::RatingTooLow(_) => panic!("Returned RatingTooLow!"),
             VideoError::RatingTooHigh(_) => panic!("Returned RatingTooHigh!"),
             VideoError::UploaderNameTooLong(_) => panic!("Returned UploaderNameTooLong!"),
@@ -188,6 +190,7 @@ fn test_constructor_duration_too_long() {
             VideoError::DescriptionTooLong(_) => panic!("Returned DescriptionTooLong!"),
             VideoError::DurationTooShort(_) => panic!("Returned DurationTooShort!"),
             VideoError::DurationTooLong(duration) => assert_eq!(28_801, duration),
+            VideoError::RatingNaN => panic!("Returned RatingNaN!"),
             VideoError::RatingTooLow(_) => panic!("Returned RatingTooLow!"),
             VideoError::RatingTooHigh(_) => panic!("Returned RatingTooHigh!"),
             VideoError::UploaderNameTooLong(_) => panic!("Returned UploaderNameTooLong!"),
@@ -224,6 +227,7 @@ fn test_constructor_rating_too_low() {
             VideoError::DescriptionTooLong(_) => panic!("Returned DescriptionTooLong!"),
             VideoError::DurationTooShort(_) => panic!("Returned DurationTooShort!"),
             VideoError::DurationTooLong(_) => panic!("Returned DurationTooLong!"),
+            VideoError::RatingNaN => panic!("Returned RatingNaN!"),
             VideoError::RatingTooLow(rating) => {
                 let expected_rating: f32 = -1.0;
                 assert!((rating - expected_rating).abs() < f32::EPSILON);
@@ -263,6 +267,7 @@ fn test_constructor_rating_too_high() {
             VideoError::DescriptionTooLong(_) => panic!("Returned DescriptionTooLong!"),
             VideoError::DurationTooShort(_) => panic!("Returned DurationTooShort!"),
             VideoError::DurationTooLong(_) => panic!("Returned DurationTooLong!"),
+            VideoError::RatingNaN => panic!("Returned RatingNaN!"),
             VideoError::RatingTooLow(_) => panic!("Returned RatingTooLow!"),
             VideoError::RatingTooHigh(rating) => {
                 let expected_rating: f32 = 6.69;
@@ -308,6 +313,7 @@ fn test_constructor_uploader_name_too_long() {
             VideoError::DescriptionTooLong(_) => panic!("Returned DescriptionTooLong!"),
             VideoError::DurationTooShort(_) => panic!("Returned DurationTooShort!"),
             VideoError::DurationTooLong(_) => panic!("Returned DurationTooLong!"),
+            VideoError::RatingNaN => panic!("Returned RatingNaN!"),
             VideoError::RatingTooLow(_) => panic!("Returned RatingTooLow!"),
             VideoError::RatingTooHigh(_) => panic!("Returned RatingTooHigh!"),
             VideoError::UploaderNameTooLong(count) => assert_eq!(256, count),
@@ -349,6 +355,7 @@ fn test_constructor_too_many_tags() {
             VideoError::DescriptionTooLong(_) => panic!("Returned DescriptionTooLong!"),
             VideoError::DurationTooShort(_) => panic!("Returned DurationTooShort!"),
             VideoError::DurationTooLong(_) => panic!("Returned DurationTooLong!"),
+            VideoError::RatingNaN => panic!("Returned RatingNaN!"),
             VideoError::RatingTooLow(_) => panic!("Returned RatingTooLow!"),
             VideoError::RatingTooHigh(_) => panic!("Returned RatingTooHigh!"),
             VideoError::UploaderNameTooLong(_) => panic!("Returned UploaderNameTooLong!"),

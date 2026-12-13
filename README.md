@@ -36,8 +36,8 @@ sitemap issues before you can fix data problems.
     - Can only contain as many as `50,000` `<url>`.
   - `TooMuchNews`
     - Can only contain as many as `1,000` `<news: news>`.
-  - `PriorityTooLow` and `PriorityTooHigh`
-    - A `<priority>` must be between `0.0` and `1.0` (inclusive).
+  - `PriorityNaN`, `PriorityTooLow` and `PriorityTooHigh`
+    - A `<priority>` must be a finite number between `0.0` and `1.0` (inclusive).
   - `TooManyImages`
     - Can only contain as many as `1,000` `<image: image>`.
 - Index Sitemap
@@ -48,8 +48,8 @@ sitemap issues before you can fix data problems.
     - A `<description>` must be no longer than `2048` characters.
   - `DurationTooShort` and `DurationTooLong`
     - A `<duration>` must be between `1` and `28,800` seconds (inclusive).
-  - `RatingTooLow` and `RatingTooHigh`
-    - A `<rating>` must be between `0.0` and `5.0` (inclusive).
+  - `RatingNaN`, `RatingTooLow` and `RatingTooHigh`
+    - A `<rating>` must be a finite number between `0.0` and `5.0` (inclusive).
   - `UploaderNameTooLong`
     - An `<uploader>`'s `<name>` must be no longer than `255` characters.
   - `TooManyTags`

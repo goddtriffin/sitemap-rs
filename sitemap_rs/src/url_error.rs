@@ -7,6 +7,9 @@ pub enum UrlError {
     /// Returned when a sitemap URL entry's `loc` is 2,048 characters or more.
     LocationTooLong(String),
 
+    /// Returned when a sitemap URL entry's `priority` is `NaN`.
+    PriorityNaN,
+
     /// Returned when a sitemap URL entry's `priority` is below 0.
     PriorityTooLow(f32),
 
@@ -25,6 +28,7 @@ impl Display for UrlError {
             Self::LocationTooLong(location) => {
                 write!(f, "location must be less than 2,048 characters: {location}")
             }
+            Self::PriorityNaN => f.write_str("priority must not be NaN"),
             Self::PriorityTooLow(priority) => {
                 write!(f, "priority must not be below 0.0: {priority}")
             }

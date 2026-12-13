@@ -13,6 +13,9 @@ pub enum VideoError {
     /// Returned when a sitemap video's `duration` is above `28,800` seconds (`8` hours).
     DurationTooLong(u16),
 
+    /// Returned when a sitemap video's `rating` is `NaN`.
+    RatingNaN,
+
     /// Returned when a sitemap video's `rating` is below `0.0`.
     RatingTooLow(f32),
 
@@ -43,6 +46,7 @@ impl Display for VideoError {
             Self::DurationTooLong(duration) => {
                 write!(f, "duration is above 28,800 (seconds): {duration}")
             }
+            Self::RatingNaN => f.write_str("rating must not be NaN"),
             Self::RatingTooLow(rating) => {
                 write!(f, "rating is below 0.0: {rating}")
             }
