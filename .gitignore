@@ -1,7 +1,7 @@
 # directories
 .idea/
 .vscode/
-target/
+target
 bin/
 
 # files
