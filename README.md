@@ -71,10 +71,10 @@ welcome!).
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 	<url>
 		<loc>https://www.toddgriffin.me/</loc>
-		<xhtml:link rel="alternate" hreflang="de" href="https://www.toddgriffin.me/de" />
 		<lastmod>1998-01-15T04:20:00+00:00</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.69</priority>
+		<xhtml:link rel="alternate" hreflang="de" href="https://www.toddgriffin.me/de" />
 	</url>
 </urlset>
 ```

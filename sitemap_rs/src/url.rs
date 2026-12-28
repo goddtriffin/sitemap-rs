@@ -138,16 +138,6 @@ impl Url {
             // add <loc>
             write_text_element(writer, "loc", &self.location)?;
 
-            // add <xhtml:link>, if any exists
-            for link in &self.links {
-                writer
-                    .create_element("xhtml:link")
-                    .with_attribute(("rel", "alternate"))
-                    .with_attribute(("hreflang", link.hreflang.as_str()))
-                    .with_attribute(("href", link.href.as_str()))
-                    .write_empty()?;
-            }
-
             // add <lastmod>, if it exists
             if let Some(last_modified) = &self.last_modified {
                 write_text_element(writer, "lastmod", &format_date(last_modified))?;
@@ -161,6 +151,16 @@ impl Url {
             // add <priority>, if it exists
             if let Some(p) = self.priority {
                 write_text_element(writer, "priority", &p.to_string())?;
+            }
+
+            // add <xhtml:link>, if any exists (extension elements must follow <priority> in the sitemap XSD)
+            for link in &self.links {
+                writer
+                    .create_element("xhtml:link")
+                    .with_attribute(("rel", "alternate"))
+                    .with_attribute(("hreflang", link.hreflang.as_str()))
+                    .with_attribute(("href", link.href.as_str()))
+                    .write_empty()?;
             }
 
             // add <image:image>, if any exist
