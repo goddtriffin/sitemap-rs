@@ -19,6 +19,39 @@ fn test_only_required_fields() {
 }
 
 #[test]
+fn test_video_character_limits() {
+    for character in ["a", "中", "😀"] {
+        let mut builder = Video::builder(
+            String::from("https://example.com/thumbnail.jpg"),
+            String::from("Video title"),
+            character.repeat(2048),
+            String::from("https://example.com/video.mp4"),
+            String::from("https://example.com/player"),
+        );
+        assert!(builder.build().is_ok());
+        builder.description = character.repeat(2049);
+        assert!(matches!(
+            builder.build(),
+            Err(VideoError::DescriptionTooLong(2049))
+        ));
+
+        builder.description = character.repeat(2048);
+        assert!(
+            builder
+                .uploader(Uploader::new(character.repeat(255), None))
+                .build()
+                .is_ok()
+        );
+        assert!(matches!(
+            builder
+                .uploader(Uploader::new(character.repeat(256), None))
+                .build(),
+            Err(VideoError::UploaderNameTooLong(256))
+        ));
+    }
+}
+
+#[test]
 fn test_rating_bounds() {
     let mut builder = Video::builder(
         String::from("https://www.toddgriffin.me/thumbs/123.jpg"),

@@ -5,6 +5,7 @@ use std::fmt::{Display, Formatter};
 #[derive(Debug)]
 pub enum VideoError {
     /// Returned when a sitemap video's `description` is longer than `2048` characters.
+    /// The payload is the number of Unicode scalar values.
     DescriptionTooLong(usize),
 
     /// Returned when a sitemap video's `duration` is below `1` second.
@@ -23,6 +24,7 @@ pub enum VideoError {
     RatingTooHigh(f32),
 
     /// Returned when a sitemap video's `uploader` `name` is longer than `255` characters.
+    /// The payload is the number of Unicode scalar values.
     UploaderNameTooLong(usize),
 
     /// Returned when a sitemap's video element has more than `32` tags.

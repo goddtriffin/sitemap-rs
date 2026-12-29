@@ -14,6 +14,24 @@ fn test_only_required_fields() {
 }
 
 #[test]
+fn test_location_character_limits() {
+    for character in ["a", "中", "😀"] {
+        let prefix = "https://example.com/";
+        let location = format!("{prefix}{}", character.repeat(2047 - prefix.len()));
+        assert_eq!(
+            Url::builder(location.clone()).build().unwrap().location,
+            location
+        );
+
+        let location = format!("{prefix}{}", character.repeat(2048 - prefix.len()));
+        assert!(matches!(
+            Url::builder(location.clone()).build(),
+            Err(UrlError::LocationTooLong(value)) if value == location
+        ));
+    }
+}
+
+#[test]
 fn test_priority_bounds() {
     let mut builder = Url::builder(String::from("https://www.toddgriffin.me/"));
     assert!(builder.priority(0.0).build().is_ok());

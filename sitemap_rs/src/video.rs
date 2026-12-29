@@ -26,7 +26,7 @@ pub struct Video {
 
     /// A description of the video.
     ///
-    /// Maximum 2048 characters.
+    /// Maximum 2048 characters (Unicode scalar values).
     /// It must match the description displayed on the web page (it doesn't need to be a word-for-word match).
     pub description: String,
 
@@ -97,7 +97,7 @@ pub struct Video {
     /// The video uploader's name.
     ///
     /// Only one `<video:uploader>` is allowed per video.
-    /// The string value can be a maximum of 255 characters.
+    /// The string value can be a maximum of 255 characters (Unicode scalar values).
     pub uploader: Option<Uploader>,
 
     /// Indicates whether the video is a live stream.
@@ -116,13 +116,13 @@ pub struct Video {
 impl Video {
     /// # Errors
     ///
-    /// Will return `VideoError::DescriptionTooLong` if `description` is longer than `2048` characters .
+    /// Will return `VideoError::DescriptionTooLong` if `description` is longer than `2048` characters (Unicode scalar values).
     /// Will return `VideoError::DurationTooShort` if `duration` is below `1` second.
     /// Will return `VideoError::DurationTooLong` if `duration` is above `28,800` seconds (`8` hours).
     /// Will return `VideoError::RatingNaN` if `rating` is `NaN`.
     /// Will return `VideoError::RatingTooLow` if `rating` is below `0.0`.
     /// Will return `VideoError::RatingTooHigh` if `rating` is above `5.0`.
-    /// Will return `VideoError::UploaderNameTooLong` if `uploader` `name` is longer than `255` characters.
+    /// Will return `VideoError::UploaderNameTooLong` if `uploader` `name` is longer than `255` characters (Unicode scalar values).
     /// Will return `VideoError::TooManyTags` if there are more than `32` `tags`.
     #[expect(clippy::too_many_arguments)]
     pub fn new(
@@ -146,7 +146,10 @@ impl Video {
     ) -> Result<Self, VideoError> {
         // description must be no longer than `2048` characters
         if description.len() > 2048 {
-            return Err(VideoError::DescriptionTooLong(description.len()));
+            let count = description.chars().count();
+            if count > 2048 {
+                return Err(VideoError::DescriptionTooLong(count));
+            }
         }
 
         if let Some(duration) = duration {
@@ -179,7 +182,10 @@ impl Video {
         if let Some(uploader) = &uploader {
             // uploader name should be no longer than `255` characters
             if uploader.name.len() > 255 {
-                return Err(VideoError::UploaderNameTooLong(uploader.name.len()));
+                let count = uploader.name.chars().count();
+                if count > 255 {
+                    return Err(VideoError::UploaderNameTooLong(count));
+                }
             }
         }
 
@@ -457,7 +463,7 @@ impl Display for PlatformType {
 /// Only one `<video:uploader>` is allowed per video.
 #[derive(Debug, Clone)]
 pub struct Uploader {
-    /// The string value can be a maximum of 255 characters.
+    /// The string value can be a maximum of 255 characters (Unicode scalar values).
     pub name: String,
 
     /// Specifies the URL of a webpage with additional information about this uploader.

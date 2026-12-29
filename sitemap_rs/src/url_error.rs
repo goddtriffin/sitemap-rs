@@ -4,7 +4,7 @@ use std::fmt::{Display, Formatter};
 /// An error when instantiating or generating sitemap URLs.
 #[derive(Debug)]
 pub enum UrlError {
-    /// Returned when a sitemap URL entry's `loc` is 2,048 characters or more.
+    /// Returned when a sitemap URL entry's `loc` is 2,048 characters (Unicode scalar values) or more.
     LocationTooLong(String),
 
     /// Returned when a sitemap URL entry's `priority` is `NaN`.

@@ -22,7 +22,7 @@ pub struct VideoBuilder {
 
     /// A description of the video.
     ///
-    /// Maximum 2048 characters.
+    /// Maximum 2048 characters (Unicode scalar values).
     /// It must match the description displayed on the web page (it doesn't need to be a word-for-word match).
     pub description: String,
 
@@ -93,7 +93,7 @@ pub struct VideoBuilder {
     /// The video uploader's name.
     ///
     /// Only one `<video:uploader>` is allowed per video.
-    /// The string value can be a maximum of 255 characters.
+    /// The string value can be a maximum of 255 characters (Unicode scalar values).
     pub uploader: Option<Uploader>,
 
     /// Indicates whether the video is a live stream.
@@ -201,13 +201,13 @@ impl VideoBuilder {
 
     /// # Errors
     ///
-    /// Will return `VideoError::DescriptionTooLong` if `description` is longer than `2048` characters .
+    /// Will return `VideoError::DescriptionTooLong` if `description` is longer than `2048` characters (Unicode scalar values).
     /// Will return `VideoError::DurationTooShort` if `duration` is below `1` second.
     /// Will return `VideoError::DurationTooLong` if `duration` is above `28,800` seconds (`8` hours).
     /// Will return `VideoError::RatingNaN` if `rating` is `NaN`.
     /// Will return `VideoError::RatingTooLow` if `rating` is below `0.0`.
     /// Will return `VideoError::RatingTooHigh` if `rating` is above `5.0`.
-    /// Will return `VideoError::UploaderNameTooLong` if `uploader` `name` is longer than `255` characters.
+    /// Will return `VideoError::UploaderNameTooLong` if `uploader` `name` is longer than `255` characters (Unicode scalar values).
     /// Will return `VideoError::TooManyTags` if there are more than `32` `tags`.
     pub fn build(&self) -> Result<Video, VideoError> {
         Video::new(
