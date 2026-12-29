@@ -134,16 +134,16 @@ fn test_write_all_fields() {
 			<video:rating>4.2</video:rating>
 			<video:view_count>8633</video:view_count>
 			<video:publication_date>1998-01-15T12:20:00+08:00</video:publication_date>
-			<video:family_friendly>yes</video:family_friendly>
-			<video:restriction relationship="allow">CA GB IE US</video:restriction>
-			<video:platform relationship="allow">tv web</video:platform>
-			<video:requires_subscription>yes</video:requires_subscription>
-			<video:uploader info="https://www.toddgriffin.me/users/grillymcgrillerson">GrillyMcGrillserson</video:uploader>
-			<video:live>no</video:live>
 			<video:tag>steak</video:tag>
 			<video:tag>meat</video:tag>
 			<video:tag>summer</video:tag>
 			<video:tag>outdoor</video:tag>
+			<video:family_friendly>yes</video:family_friendly>
+			<video:restriction relationship="allow">CA GB IE US</video:restriction>
+			<video:requires_subscription>yes</video:requires_subscription>
+			<video:uploader info="https://www.toddgriffin.me/users/grillymcgrillerson">GrillyMcGrillserson</video:uploader>
+			<video:platform relationship="allow">tv web</video:platform>
+			<video:live>no</video:live>
 		</video:video>
 		<news:news>
 			<news:publication>
@@ -157,6 +157,86 @@ fn test_write_all_fields() {
 </urlset>
 "#;
     assert_eq!(expected, actual);
+}
+
+#[test]
+fn test_video_children_follow_xsd_sequence() {
+    let video: Video = Video::builder(
+        String::from("https://www.toddgriffin.me/thumbs/123.jpg"),
+        String::from("Grilling steaks for summer"),
+        String::from("Alkis shows you how to get perfectly done steaks every time"),
+        String::from("https://www.toddgriffin.me/video123.mp4"),
+        String::from("https://www.toddgriffin.me/videoplayer.php?video=123"),
+    )
+    .duration(600)
+    .expiration_date(
+        date(2021, 11, 5)
+            .at(19, 20, 30, 0)
+            .to_zoned(TimeZone::UTC)
+            .unwrap(),
+    )
+    .rating(4.2)
+    .view_count(8633)
+    .publication_date(
+        date(1998, 1, 15)
+            .at(12, 20, 0, 0)
+            .to_zoned(TimeZone::UTC)
+            .unwrap(),
+    )
+    .family_friendly(true)
+    .restriction(Restriction::new(
+        BTreeSet::from([String::from("US")]),
+        Relationship::Allow,
+    ))
+    .platform(Platform::new(
+        BTreeSet::from([PlatformType::Web]),
+        Relationship::Allow,
+    ))
+    .requires_subscription(true)
+    .uploader(Uploader::new(String::from("Grilly"), None))
+    .live(false)
+    .tags(vec![String::from("steak"), String::from("meat")])
+    .build()
+    .unwrap();
+    let url: Url = Url::builder(String::from("https://www.toddgriffin.me/"))
+        .videos(vec![video])
+        .build()
+        .unwrap();
+
+    let mut buf: Vec<u8> = Vec::<u8>::new();
+    UrlSet::new(vec![url]).unwrap().write(&mut buf).unwrap();
+    let actual: String = String::from_utf8(buf).unwrap();
+
+    // element names, in document order, from the sitemap-video XSD sequence
+    let names: Vec<&str> = actual
+        .lines()
+        .filter_map(|line| line.trim_start().strip_prefix("<video:"))
+        .filter(|rest| !rest.starts_with("video"))
+        .filter_map(|rest| rest.split([' ', '>']).next())
+        .collect();
+    assert_eq!(
+        vec![
+            "thumbnail_loc",
+            "title",
+            "description",
+            "content_loc",
+            "player_loc",
+            "duration",
+            "expiration_date",
+            "rating",
+            "view_count",
+            "publication_date",
+            "tag",
+            "tag",
+            "family_friendly",
+            "restriction",
+            "requires_subscription",
+            "uploader",
+            "platform",
+            "live",
+        ],
+        names
+    );
 }
 
 #[test]
@@ -221,8 +301,8 @@ fn test_write_escapes_special_characters() {
 			<video:description>Alkis&apos;s guide</video:description>
 			<video:content_loc>https://www.toddgriffin.me/video123.mp4</video:content_loc>
 			<video:player_loc>https://www.toddgriffin.me/videoplayer.php?video=123&amp;autoplay=1</video:player_loc>
-			<video:uploader info="https://www.toddgriffin.me/users?name=grilly&amp;id=1">Grilly &amp; Co</video:uploader>
 			<video:tag>&lt;steak&gt;</video:tag>
+			<video:uploader info="https://www.toddgriffin.me/users?name=grilly&amp;id=1">Grilly &amp; Co</video:uploader>
 		</video:video>
 		<news:news>
 			<news:publication>
