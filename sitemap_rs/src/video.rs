@@ -272,6 +272,13 @@ impl Video {
                     write_text_element(writer, "video:publication_date", &format_date(pub_date))?;
                 }
 
+                // add <video:tag>, if it exists
+                if let Some(tags) = &self.tags {
+                    for t in tags {
+                        write_text_element(writer, "video:tag", t)?;
+                    }
+                }
+
                 // add <video:family_friendly>, if it exists
                 if let Some(ff) = self.family_friendly {
                     write_text_element(writer, "video:family_friendly", yes_no(ff))?;
@@ -280,11 +287,6 @@ impl Video {
                 // add <video:restriction>, if it exists
                 if let Some(restriction) = &self.restriction {
                     restriction.write_xml(writer)?;
-                }
-
-                // add <video:platform>, if it exists
-                if let Some(platform) = &self.platform {
-                    platform.write_xml(writer)?;
                 }
 
                 // add <video:requires_subscription>, if it exists
@@ -301,16 +303,14 @@ impl Video {
                     uploader.write_xml(writer)?;
                 }
 
+                // add <video:platform>, if it exists
+                if let Some(platform) = &self.platform {
+                    platform.write_xml(writer)?;
+                }
+
                 // add <video:live>, if it exists
                 if let Some(l) = self.live {
                     write_text_element(writer, "video:live", yes_no(l))?;
-                }
-
-                // add <video:tag>, if it exists
-                if let Some(tags) = &self.tags {
-                    for t in tags {
-                        write_text_element(writer, "video:tag", t)?;
-                    }
                 }
 
                 Ok(())

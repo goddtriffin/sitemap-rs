@@ -142,16 +142,16 @@ welcome!).
 			<video:rating>4.2</video:rating>
 			<video:view_count>8633</video:view_count>
 			<video:publication_date>1998-01-15T12:20:00+08:00</video:publication_date>
-			<video:family_friendly>yes</video:family_friendly>
-			<video:restriction relationship="allow">CA GB IE US</video:restriction>
-			<video:platform relationship="allow">tv web</video:platform>
-			<video:requires_subscription>yes</video:requires_subscription>
-			<video:uploader info="https://www.toddgriffin.me/users/grillymcgrillerson">GrillyMcGrillserson</video:uploader>
-			<video:live>no</video:live>
 			<video:tag>steak</video:tag>
 			<video:tag>meat</video:tag>
 			<video:tag>summer</video:tag>
 			<video:tag>outdoor</video:tag>
+			<video:family_friendly>yes</video:family_friendly>
+			<video:restriction relationship="allow">CA GB IE US</video:restriction>
+			<video:requires_subscription>yes</video:requires_subscription>
+			<video:uploader info="https://www.toddgriffin.me/users/grillymcgrillerson">GrillyMcGrillserson</video:uploader>
+			<video:platform relationship="allow">tv web</video:platform>
+			<video:live>no</video:live>
 		</video:video>
 	</url>
 </urlset>
