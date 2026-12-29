@@ -13,7 +13,7 @@ pub struct UrlBuilder {
     /// URL of the page.
     ///
     /// This URL must begin with the protocol (such as http) and end with a trailing slash, if your web server requires it.
-    /// This value must be less than 2,048 characters.
+    /// This value must be less than 2,048 characters (Unicode scalar values).
     pub location: String,
 
     /// URLs of alternative hreflang links

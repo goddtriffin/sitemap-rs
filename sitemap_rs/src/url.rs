@@ -18,7 +18,7 @@ pub struct Url {
     /// URL of the page.
     ///
     /// This URL must begin with the protocol (such as http) and end with a trailing slash, if your web server requires it.
-    /// This value must be less than 2,048 characters.
+    /// This value must be less than 2,048 characters (Unicode scalar values).
     pub location: String,
 
     /// URLs of alternative hreflang links
@@ -66,7 +66,7 @@ pub struct Url {
 impl Url {
     /// # Errors
     ///
-    /// Will return `UrlError::LocationTooLong` if `location` is 2,048 characters or more.
+    /// Will return `UrlError::LocationTooLong` if `location` is 2,048 characters (Unicode scalar values) or more.
     /// Will return `UrlError::PriorityNaN` if `priority` is `NaN`.
     /// Will return `UrlError::PriorityTooLow` if `priority` is below `0.0`.
     /// Will return `UrlError::PriorityTooHigh` if `priority` is above `1.0`.
@@ -83,7 +83,7 @@ impl Url {
         news: Option<News>,
     ) -> Result<Self, UrlError> {
         // make sure location is less than 2,048 characters
-        if location.len() >= 2048 {
+        if location.len() >= 2048 && location.chars().count() >= 2048 {
             return Err(UrlError::LocationTooLong(location));
         }
 

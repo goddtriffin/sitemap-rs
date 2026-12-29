@@ -29,6 +29,9 @@ sitemap issues before you can fix data problems.
 
 #### Validations
 
+Character limits count Unicode scalar values, as returned by Rust's `str::chars`,
+before XML escaping.
+
 - URL Sitemap
   - `LocationTooLong`
     - A `<loc>` must be less than `2,048` characters.
