@@ -392,3 +392,31 @@ fn test_constructor_too_much_news() {
         },
     }
 }
+
+#[test]
+fn test_constructor_news_limit_ignores_other_urls() {
+    let news: News = News::new(
+        Publication::new(String::from("The Todd Times"), String::from("en")),
+        Zoned::now(),
+        String::from("Sitemap Finds Room for Both News and Regular Pages"),
+    );
+    let url: Url = Url::builder(String::from("https://www.toddgriffin.me/"))
+        .build()
+        .unwrap();
+    let news_url: Url = Url::builder(String::from("https://www.toddgriffin.me/news"))
+        .news(news)
+        .build()
+        .unwrap();
+
+    // exactly 1,000 news URLs are allowed, next to any number of regular ones
+    let mut urls: Vec<Url> = vec![url; 2000];
+    urls.extend(vec![news_url.clone(); 1000]);
+    assert!(UrlSet::new(urls.clone()).is_ok());
+
+    // the error reports the number of news URLs, not of all URLs
+    urls.push(news_url);
+    assert!(matches!(
+        UrlSet::new(urls),
+        Err(UrlSetError::TooMuchNews(1001))
+    ));
+}
