@@ -29,6 +29,7 @@ impl UrlSet {
     /// # Errors
     ///
     /// Will return `UrlSetError::TooManyUrls` if the length of `urls` is above `50,000`.
+    /// Will return `UrlSetError::TooMuchNews` if more than `1,000` of the `urls` have news.
     pub fn new(urls: Vec<Url>) -> Result<Self, UrlSetError> {
         // UrlSets cannot contain more than 50,000 URLs
         if urls.len() > 50_000 {
@@ -40,7 +41,7 @@ impl UrlSet {
         let mut xmlns_image: Option<String> = None;
         let mut xmlns_video: Option<String> = None;
         let mut xmlns_news: Option<String> = None;
-        let mut news_exists: bool = false;
+        let mut news_count: usize = 0;
         for url in &urls {
             // if any <url>s exist that contain alternate language links, set the xhtml namespace
             if !url.links.is_empty() {
@@ -63,16 +64,16 @@ impl UrlSet {
 
             // check if any URLs have news
             if url.news.is_some() {
-                news_exists = true;
+                news_count += 1;
                 if xmlns_news.is_none() {
                     xmlns_news = Some(NEWS_NAMESPACE.to_string());
                 }
             }
         }
 
-        // cannot have more than 1,000 news URLs in a single UrlSet
-        if news_exists && urls.len() > 1000 {
-            return Err(UrlSetError::TooMuchNews(urls.len()));
+        // cannot have more than 1,000 news URLs in a single UrlSet, other URLs don't count
+        if news_count > 1000 {
+            return Err(UrlSetError::TooMuchNews(news_count));
         }
 
         Ok(Self {
