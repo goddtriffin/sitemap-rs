@@ -57,7 +57,9 @@ fn test_write_escapes_special_characters() {
 
 #[test]
 fn test_write_empty() {
-    let index_sitemap: SitemapIndex = SitemapIndex::new(vec![]).unwrap();
+    let sitemap = Sitemap::new(String::from("https://www.toddgriffin.me/sitemap.xml"), None);
+    let mut index_sitemap = SitemapIndex::new(vec![sitemap]).unwrap();
+    index_sitemap.sitemaps.clear();
 
     let mut buf: Vec<u8> = Vec::<u8>::new();
     index_sitemap.write(&mut buf).unwrap();
@@ -67,6 +69,14 @@ fn test_write_empty() {
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" />
 "#;
     assert_eq!(expected, actual);
+}
+
+#[test]
+fn test_constructor_empty() {
+    assert!(matches!(
+        SitemapIndex::new(vec![]),
+        Err(SitemapIndexError::Empty)
+    ));
 }
 
 #[test]
@@ -94,6 +104,7 @@ fn test_constructor_too_many_sitemaps() {
     match sitemap_index_result {
         Ok(_) => panic!("Returned a SitemapIndex!"),
         Err(e) => match e {
+            SitemapIndexError::Empty => panic!("Returned Empty!"),
             SitemapIndexError::TooManySitemaps(count) => assert_eq!(50_001, count),
         },
     }

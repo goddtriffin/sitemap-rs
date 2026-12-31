@@ -28,9 +28,14 @@ pub struct UrlSet {
 impl UrlSet {
     /// # Errors
     ///
+    /// Will return `UrlSetError::Empty` if `urls` is empty.
     /// Will return `UrlSetError::TooManyUrls` if the length of `urls` is above `50,000`.
     /// Will return `UrlSetError::TooMuchNews` if more than `1,000` of the `urls` have news.
     pub fn new(urls: Vec<Url>) -> Result<Self, UrlSetError> {
+        if urls.is_empty() {
+            return Err(UrlSetError::Empty);
+        }
+
         // UrlSets cannot contain more than 50,000 URLs
         if urls.len() > 50_000 {
             return Err(UrlSetError::TooManyUrls(urls.len()));

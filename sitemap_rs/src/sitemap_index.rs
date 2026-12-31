@@ -16,8 +16,13 @@ pub struct SitemapIndex {
 impl SitemapIndex {
     /// # Errors
     ///
+    /// Will return `SitemapIndexError::Empty` if `sitemaps` is empty.
     /// Will return `SitemapIndexError::TooManySitemaps` if the length of `sitemaps` is above `50,000`.
     pub fn new(sitemaps: Vec<Sitemap>) -> Result<Self, SitemapIndexError> {
+        if sitemaps.is_empty() {
+            return Err(SitemapIndexError::Empty);
+        }
+
         // SitemapIndex cannot contain more than 50,000 sitemaps
         if sitemaps.len() > 50_000 {
             return Err(SitemapIndexError::TooManySitemaps(sitemaps.len()));

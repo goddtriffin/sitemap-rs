@@ -320,7 +320,11 @@ fn test_write_escapes_special_characters() {
 
 #[test]
 fn test_write_empty() {
-    let url_set: UrlSet = UrlSet::new(vec![]).unwrap();
+    let url = Url::builder(String::from("https://www.toddgriffin.me/"))
+        .build()
+        .unwrap();
+    let mut url_set = UrlSet::new(vec![url]).unwrap();
+    url_set.urls.clear();
 
     let mut buf: Vec<u8> = Vec::<u8>::new();
     url_set.write(&mut buf).unwrap();
@@ -330,6 +334,11 @@ fn test_write_empty() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" />
 "#;
     assert_eq!(expected, actual);
+}
+
+#[test]
+fn test_constructor_empty() {
+    assert!(matches!(UrlSet::new(vec![]), Err(UrlSetError::Empty)));
 }
 
 #[test]
@@ -358,6 +367,7 @@ fn test_constructor_too_many_urls() {
     match url_set_result {
         Ok(_) => panic!("Returned a UrlSet!"),
         Err(e) => match e {
+            UrlSetError::Empty => panic!("Returned Empty!"),
             UrlSetError::TooManyUrls(count) => assert_eq!(50_001, count),
             UrlSetError::TooMuchNews(_) => panic!("Returned TooMuchNews!"),
         },
@@ -387,6 +397,7 @@ fn test_constructor_too_much_news() {
     match url_set_result {
         Ok(_) => panic!("Returned a UrlSet!"),
         Err(e) => match e {
+            UrlSetError::Empty => panic!("Returned Empty!"),
             UrlSetError::TooManyUrls(_) => panic!("Returned TooManyUrls!"),
             UrlSetError::TooMuchNews(count) => assert_eq!(1001, count),
         },
