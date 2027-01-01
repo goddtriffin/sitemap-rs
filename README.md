@@ -35,6 +35,8 @@ before XML escaping.
 - URL Sitemap
   - `LocationTooLong`
     - A `<loc>` must be less than `2,048` characters.
+  - `Empty`
+    - Must contain at least `1` `<url>`.
   - `TooManyUrls`
     - Can only contain as many as `50,000` `<url>`.
   - `TooMuchNews`
@@ -44,6 +46,8 @@ before XML escaping.
   - `TooManyImages`
     - Can only contain as many as `1,000` `<image: image>`.
 - Index Sitemap
+  - `Empty`
+    - Must contain at least `1` `<sitemap>`.
   - `TooManySitemaps`
     - Can only contain as many as `50,000` `<sitemap>`.
 - Video Sitemap
