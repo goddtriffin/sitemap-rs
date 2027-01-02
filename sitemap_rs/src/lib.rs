@@ -53,7 +53,8 @@
 //! ## Dates
 //!
 //! Dates are [`jiff::Zoned`] values, which are written in W3C Datetime format with seconds
-//! precision (e.g. `1998-01-15T04:20:00+00:00`). `jiff` is re-exported as [`sitemap_rs::jiff`](jiff)
+//! precision (e.g. `1998-01-15T04:20:00+00:00`). Offsets with non-zero seconds are converted to UTC
+//! (`+00:00`) so the written instant stays exact. `jiff` is re-exported as [`sitemap_rs::jiff`](jiff)
 //! so you can always use a version that matches this crate.
 
 pub use jiff;

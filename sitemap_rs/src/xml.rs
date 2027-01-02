@@ -3,6 +3,7 @@
 use crate::ENCODING;
 use jiff::Zoned;
 use jiff::civil::DateTime;
+use jiff::tz::Offset;
 use quick_xml::Writer;
 use quick_xml::events::{BytesDecl, BytesText, Event};
 use std::io::{self, Write};
@@ -38,15 +39,19 @@ pub fn write_text_element<W: Write>(
 /// Formats `date` as a W3C Datetime with seconds precision and a `±hh:mm` offset, e.g.
 /// `1998-01-15T04:20:00+00:00`.
 ///
-/// Fractional seconds are truncated, UTC is written as `+00:00` rather than `Z`, and offsets are
-/// rounded to the nearest minute.
+/// Fractional seconds are truncated, UTC is written as `+00:00` rather than `Z`, and offsets with
+/// non-zero seconds are converted to UTC (`+00:00`) so the written instant stays exact.
 ///
 /// The digits are written by hand because both `jiff`'s printers and `write!` are measurably slower
 /// when writing 50,000 dates.
 pub fn format_date(date: &Zoned) -> String {
-    let datetime: DateTime = date.datetime();
-    let offset_seconds: i32 = date.offset().seconds();
-    let offset_minutes: u32 = (offset_seconds.unsigned_abs() + 30) / 60;
+    let raw_offset_seconds: i32 = date.offset().seconds();
+    let (datetime, offset_seconds): (DateTime, i32) = if raw_offset_seconds % 60 == 0 {
+        (date.datetime(), raw_offset_seconds)
+    } else {
+        (Offset::UTC.to_datetime(date.timestamp()), 0)
+    };
+    let offset_minutes: u32 = offset_seconds.unsigned_abs() / 60;
 
     // jiff limits years to `-9999..=9999` and offsets to under 26 hours
     let year: u16 = datetime.year().unsigned_abs();

@@ -190,3 +190,133 @@ fn test_write_date_iana_time_zone() {
         written_last_modified(last_modified)
     );
 }
+
+#[test]
+fn test_write_date_subminute_offset_positive() {
+    let last_modified: Zoned = date(1998, 1, 15)
+        .at(4, 20, 0, 0)
+        .to_zoned(TimeZone::fixed(Offset::from_seconds(3600 + 30).unwrap()))
+        .unwrap();
+    let written: String = written_last_modified(last_modified.clone());
+    assert_eq!("1998-01-15T03:19:30+00:00", written);
+    assert_eq!(
+        last_modified.timestamp(),
+        written.parse::<jiff::Timestamp>().unwrap()
+    );
+}
+
+#[test]
+fn test_write_date_subminute_offset_negative_crossing_midnight() {
+    let last_modified: Zoned = date(1998, 1, 15)
+        .at(23, 30, 0, 0)
+        .to_zoned(TimeZone::fixed(Offset::from_seconds(-(3600 + 30)).unwrap()))
+        .unwrap();
+    let written: String = written_last_modified(last_modified.clone());
+    assert_eq!("1998-01-16T00:30:30+00:00", written);
+    assert_eq!(
+        last_modified.timestamp(),
+        written.parse::<jiff::Timestamp>().unwrap()
+    );
+}
+
+#[test]
+fn test_write_date_subminute_offset_crossing_year() {
+    let last_modified: Zoned = date(1998, 1, 1)
+        .at(0, 30, 0, 0)
+        .to_zoned(TimeZone::fixed(Offset::from_seconds(3600 + 30).unwrap()))
+        .unwrap();
+    let written: String = written_last_modified(last_modified.clone());
+    assert_eq!("1997-12-31T23:29:30+00:00", written);
+    assert_eq!(
+        last_modified.timestamp(),
+        written.parse::<jiff::Timestamp>().unwrap()
+    );
+}
+
+#[test]
+fn test_write_date_tiny_second_offsets() {
+    for (seconds, expected) in [
+        (1, "1998-01-15T04:19:59+00:00"),
+        (-1, "1998-01-15T04:20:01+00:00"),
+        (-30, "1998-01-15T04:20:30+00:00"),
+    ] {
+        let last_modified: Zoned = date(1998, 1, 15)
+            .at(4, 20, 0, 0)
+            .to_zoned(TimeZone::fixed(Offset::from_seconds(seconds).unwrap()))
+            .unwrap();
+        let written: String = written_last_modified(last_modified.clone());
+        assert_eq!(expected, written);
+        assert_eq!(
+            last_modified.timestamp(),
+            written.parse::<jiff::Timestamp>().unwrap()
+        );
+    }
+}
+
+#[test]
+fn test_write_date_historical_lmt_offsets() {
+    let new_york: Zoned = date(1880, 1, 1)
+        .at(12, 0, 0, 0)
+        .in_tz("America/New_York")
+        .unwrap();
+    assert_eq!(-17_762, new_york.offset().seconds());
+    let ny_written: String = written_last_modified(new_york.clone());
+    assert_eq!("1880-01-01T16:56:02+00:00", ny_written);
+    assert_eq!(
+        new_york.timestamp(),
+        ny_written.parse::<jiff::Timestamp>().unwrap()
+    );
+
+    let paris: Zoned = date(1880, 1, 1)
+        .at(12, 0, 0, 0)
+        .in_tz("Europe/Paris")
+        .unwrap();
+    assert_eq!(561, paris.offset().seconds());
+    let paris_written: String = written_last_modified(paris.clone());
+    assert_eq!("1880-01-01T11:50:39+00:00", paris_written);
+    assert_eq!(
+        paris.timestamp(),
+        paris_written.parse::<jiff::Timestamp>().unwrap()
+    );
+}
+
+#[test]
+fn test_write_date_subminute_offset_truncates_fractional_seconds() {
+    let last_modified: Zoned = date(1998, 1, 15)
+        .at(4, 20, 0, 999_999_999)
+        .to_zoned(TimeZone::fixed(Offset::from_seconds(3600 + 30).unwrap()))
+        .unwrap();
+    let written: String = written_last_modified(last_modified.clone());
+    assert_eq!("1998-01-15T03:19:30+00:00", written);
+    let parsed: jiff::Timestamp = written.parse().unwrap();
+    assert_eq!(last_modified.timestamp().as_second(), parsed.as_second());
+    assert_eq!(0, parsed.subsec_nanosecond());
+}
+
+#[test]
+fn test_write_date_subminute_offset_before_epoch_with_subsec() {
+    let last_modified: Zoned = date(1969, 12, 31)
+        .at(23, 59, 59, 500_000_000)
+        .to_zoned(TimeZone::fixed(Offset::from_seconds(1).unwrap()))
+        .unwrap();
+    assert_eq!(
+        "1969-12-31T23:59:58+00:00",
+        written_last_modified(last_modified)
+    );
+}
+
+#[test]
+fn test_write_date_whole_minute_offsets_unchanged() {
+    for (minutes, expected) in [
+        (5 * 60 + 30, "1998-01-15T04:20:00+05:30"),
+        (5 * 60 + 45, "1998-01-15T04:20:00+05:45"),
+        (-5 * 60, "1998-01-15T04:20:00-05:00"),
+        (0, "1998-01-15T04:20:00+00:00"),
+    ] {
+        let last_modified: Zoned = date(1998, 1, 15)
+            .at(4, 20, 0, 0)
+            .to_zoned(TimeZone::fixed(Offset::from_seconds(minutes * 60).unwrap()))
+            .unwrap();
+        assert_eq!(expected, written_last_modified(last_modified));
+    }
+}
